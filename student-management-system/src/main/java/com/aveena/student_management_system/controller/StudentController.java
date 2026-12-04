@@ -1,5 +1,5 @@
 package com.aveena.student_management_system.controller;
-
+import org.springframework.web.bind.annotation.RequestParam;
 import com.aveena.student_management_system.entity.Student;
 import com.aveena.student_management_system.service.StudentService;
 import org.springframework.http.HttpStatus;
@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
 
 import java.util.List;
 
@@ -50,5 +51,9 @@ public class StudentController {
     public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
         studentService.deleteStudent(id);
         return ResponseEntity.noContent().build();
+    }
+    @GetMapping("/search")
+    public ResponseEntity<List<Student>> searchStudents(@RequestParam String keyword) {
+        return ResponseEntity.ok(studentService.searchStudents(keyword));
     }
 }

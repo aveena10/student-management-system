@@ -53,4 +53,9 @@ public class StudentService {
         Student existingStudent = getStudentById(id);
         studentRepository.delete(existingStudent);
     }
+    @Transactional(readOnly = true)
+    public List<Student> searchStudents(String keyword) {
+        return studentRepository
+                .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCase(keyword, keyword);
+    }
 }
