@@ -35,6 +35,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleMarkNotFound(MarkNotFoundException ex) {
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage());
     }
+    @ExceptionHandler(AttendanceNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleAttendanceNotFound(AttendanceNotFoundException ex) {
+        return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> handleIllegalArgument(IllegalArgumentException ex) {
