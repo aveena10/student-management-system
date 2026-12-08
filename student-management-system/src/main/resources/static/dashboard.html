@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="container">
+    <div class="card topbar">
+        <h2 id="welcome"></h2>
+        <button id="logoutBtn">Logout</button>
+    </div>
+
+    <div class="card" id="staffSection" style="display:none;">
+        <h3>Students</h3>
+        <input id="searchBox" placeholder="Search by first or last name">
+        <div id="studentsTable"></div>
+    </div>
+
+    <div class="card" id="studentSection" style="display:none;">
+        <h3>My profile</h3>
+        <div id="profile"></div>
+        <h3>My marks</h3>
+        <div id="marksTable"></div>
+        <h3>My attendance</h3>
+        <div id="attendanceTable"></div>
+    </div>
+
+    <p class="error" id="error"></p>
+</div>
+<script src="/js/api.js"></script>
+<script>
+    const role = localStorage.getItem("role");
+    const username = localStorage.getItem("username");
+    if (!localStorage.getItem("token")) window.location.href = "/index.html";
+
+    document.getElementById("welcome").textContent = "Welcome, " + username + " (" + role + ")";
+    document.getElementById("logoutBtn").onclick = () => {
+        localStorage.clear();
+        window.location.href = "/index.html";
+    };
+
+    const errorBox = document.getElementById("error");
+
+    async function loadStudents(keyword) {
+        try {
+            const url = keyword ? "/api/students/search?keyword=" + encodeURIComponent(keyword) : "/api/students";
+            const students = await api(url);
+            renderTable(document.getElementById("studentsTable"), [
+                { label: "ID", value: s => s.id },
+                { label: "Name", value: s => s.firstName + " " + s.lastName },
+                { label: "Email", value: s => s.email },
+                { label: "Department", value: s => s.department },
+                { label: "Year", value: s => s.enrollmentYear ?? "" }
+            ], students);
+        } catch (e) { errorBox.textContent = e.message; }
+    }
+
+    async function loadStudentView() {
+        try {
+            const p = await api("/api/me/profile");
+            document.getElementById("profile").textContent =
+                p.firstName + " " + p.lastName + " | " + p.email + " | " + p.department;
+
+            const marks = await api("/api/me/marks");
+            renderTable(document.getElementById("marksTable"), [
+                { label: "Subject", value: m => m.subject.name },
+                { label: "Exam", value: m => m.examType },
+                { label: "Marks", value: m => m.marksObtained + " / " + m.maxMarks },
+                { label: "Date", value: m => m.examDate }
+            ], marks);
+
+            const att = await api("/api/me/attendance");
+            renderTable(document.getElementById("attendanceTable"), [
+                { label: "Subject", value: a => a.subject.name },
+                { label: "Date", value: a => a.attendanceDate },
+                { label: "Status", value: a => a.status }
+            ], att);
+        } catch (e) { errorBox.textContent = e.message; }
+    }
+
+    if (role === "ADMIN" || role === "TEACHER") {
+        document.getElementById("staffSection").style.display = "block";
+        loadStudents();
+        document.getElementById("searchBox").oninput = e => loadStudents(e.target.value.trim());
+    } else {
+        document.getElementById("studentSection").style.display = "block";
+        loadStudentView();
+    }
+</script>
+</body>
+</html>

@@ -32,10 +32,12 @@ public class SecurityConfig {
                         })
                         .accessDeniedHandler((request, response, accessDeniedException) -> {
                             response.setStatus(403);
+
                             response.setContentType("application/json");
                             response.getWriter().write("{\"status\":403,\"message\":\"You do not have permission\"}");
                         }))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/", "/index.html", "/dashboard.html", "/css/**", "/js/**", "/favicon.ico").permitAll()
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers("/api/auth/me").authenticated()
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
