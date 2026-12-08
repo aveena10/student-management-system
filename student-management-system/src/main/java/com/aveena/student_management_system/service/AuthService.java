@@ -2,9 +2,11 @@ package com.aveena.student_management_system.service;
 
 import com.aveena.student_management_system.config.JwtService;
 import com.aveena.student_management_system.dto.AuthResponse;
+import com.aveena.student_management_system.dto.CreateUserRequest;
 import com.aveena.student_management_system.dto.LoginRequest;
 import com.aveena.student_management_system.dto.RegisterRequest;
 import com.aveena.student_management_system.entity.Role;
+import com.aveena.student_management_system.entity.Student;
 import com.aveena.student_management_system.entity.User;
 import com.aveena.student_management_system.exception.InvalidCredentialsException;
 import com.aveena.student_management_system.repository.UserRepository;
@@ -12,7 +14,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.aveena.student_management_system.dto.CreateUserRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -22,13 +23,16 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final StudentService studentService;
 
     public AuthService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
-                       JwtService jwtService) {
+                       JwtService jwtService,
+                       StudentService studentService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.studentService = studentService;
     }
 
     @Transactional
@@ -72,12 +76,55 @@ public class AuthService {
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setRole(request.role());
-        User saved = userRepository.save(user);
 
+        if (request.studentId() != null) {
+            if (request.role() != Role.STUDENT) {
+                throw new IllegalArgumentException("Only STUDENT users can be linked to a student record");
+            }
+            user.setStudent(findLinkableStudent(request.studentId()));
+        }
+
+        return toMap(userRepository.save(user));
+    }
+
+    @Transactional
+    public Map<String, Object> linkStudent(String username, Long studentId) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + username));
+
+        if (user.getRole() != Role.STUDENT) {
+            throw new IllegalArgumentException("Only STUDENT users can be linked to a student record");
+        }
+
+        user.setStudent(findLinkableStudent(studentId));
+        return toMap(userRepository.save(user));
+    }
+
+    @Transactional(readOnly = true)
+    public Long getLinkedStudentId(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(InvalidCredentialsException::new);
+
+        if (user.getStudent() == null) {
+            throw new IllegalArgumentException("Your account is not linked to a student record yet. Ask an admin.");
+        }
+        return user.getStudent().getId();
+    }
+
+    private Student findLinkableStudent(Long studentId) {
+        Student student = studentService.getStudentById(studentId); // 404 if missing
+        if (userRepository.existsByStudentId(studentId)) {
+            throw new IllegalArgumentException("This student is already linked to a login");
+        }
+        return student;
+    }
+
+    private Map<String, Object> toMap(User user) {
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("id", saved.getId());
-        result.put("username", saved.getUsername());
-        result.put("role", saved.getRole().name());
+        result.put("id", user.getId());
+        result.put("username", user.getUsername());
+        result.put("role", user.getRole().name());
+        result.put("studentId", user.getStudent() == null ? null : user.getStudent().getId());
         return result;
     }
 }

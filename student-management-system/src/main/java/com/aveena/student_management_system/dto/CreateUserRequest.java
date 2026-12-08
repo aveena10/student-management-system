@@ -15,6 +15,8 @@ public record CreateUserRequest(
         String password,
 
         @NotNull(message = "Role is required (ADMIN, TEACHER or STUDENT)")
-        Role role
+        Role role,
+
+        Long studentId   // optional: only for STUDENT users
 ) {
 }

@@ -7,6 +7,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -20,13 +22,17 @@ public class User {
     @Column(nullable = false, unique = true, length = 50)
     private String username;
 
-    // Will store a hashed password (never plain text), so the column is long
     @Column(nullable = false, length = 100)
     private String password;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private Role role;
+
+    // Only set for STUDENT users: which student record this login belongs to
+    @OneToOne
+    @JoinColumn(name = "student_id", unique = true)
+    private Student student;
 
     public User() {
     }
@@ -42,4 +48,7 @@ public class User {
 
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
+
+    public Student getStudent() { return student; }
+    public void setStudent(Student student) { this.student = student; }
 }
