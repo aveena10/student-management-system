@@ -6,7 +6,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 @Entity
@@ -17,27 +23,40 @@ public class Student {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "First name is required")
+    @Size(max = 50, message = "First name must be at most 50 characters")
     @Column(name = "first_name", nullable = false, length = 50)
     private String firstName;
 
+    @NotBlank(message = "Last name is required")
+    @Size(max = 50, message = "Last name must be at most 50 characters")
     @Column(name = "last_name", nullable = false, length = 50)
     private String lastName;
 
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email must be a valid email address")
+    @Size(max = 100, message = "Email must be at most 100 characters")
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
+    @Pattern(regexp = "^[0-9]{10}$", message = "Phone must be exactly 10 digits")
     @Column(length = 15)
     private String phone;
 
+    @Past(message = "Date of birth must be in the past")
     @Column(name = "date_of_birth")
     private LocalDate dateOfBirth;
 
     @Column(length = 10)
     private String gender;
 
+    @NotBlank(message = "Department is required")
+    @Size(max = 50, message = "Department must be at most 50 characters")
     @Column(length = 50)
     private String department;
 
+    @Min(value = 2000, message = "Enrollment year must be 2000 or later")
+    @Max(value = 2100, message = "Enrollment year must be 2100 or earlier")
     @Column(name = "enrollment_year")
     private Integer enrollmentYear;
 
