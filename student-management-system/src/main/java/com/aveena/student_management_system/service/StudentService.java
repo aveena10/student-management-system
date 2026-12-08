@@ -1,5 +1,5 @@
 package com.aveena.student_management_system.service;
-
+import com.aveena.student_management_system.exception.StudentNotFoundException;
 import com.aveena.student_management_system.entity.Student;
 import com.aveena.student_management_system.repository.StudentRepository;
 import org.springframework.stereotype.Service;
@@ -29,7 +29,7 @@ public class StudentService {
     @Transactional(readOnly = true)
     public Student getStudentById(Long id) {
         return studentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Student not found with id: " + id));
+                .orElseThrow(() -> new StudentNotFoundException(id));
     }
 
     @Transactional
